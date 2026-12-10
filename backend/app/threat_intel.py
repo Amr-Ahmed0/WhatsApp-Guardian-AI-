@@ -25,7 +25,7 @@ def check_virustotal(url: str) -> dict:
         resp = httpx.get(
             f"https://www.virustotal.com/api/v3/urls/{_vt_url_id(url)}",
             headers={"x-apikey": settings.virustotal_api_key},
-            timeout=8,
+            timeout=8, trust_env=False,
         )
         if resp.status_code == 429:
             return {"service": "virustotal", "verdict": "unknown",
@@ -48,7 +48,7 @@ def check_urlhaus(url: str) -> dict:
         resp = httpx.post(
             "https://urlhaus-api.abuse.ch/v1/url/",
             data={"url": url},
-            timeout=8,
+            timeout=8, trust_env=False,
         )
         if resp.status_code != 200:
             return {"service": "urlhaus", "verdict": "unknown",
@@ -80,7 +80,7 @@ def check_safe_browsing(url: str) -> dict:
                     "threatEntries": [{"url": url}],
                 },
             },
-            timeout=8,
+            timeout=8, trust_env=False,
         )
         if resp.status_code != 200:
             return {"service": "google_safe_browsing", "verdict": "unknown",
