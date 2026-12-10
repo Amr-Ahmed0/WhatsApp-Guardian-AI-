@@ -11,6 +11,10 @@ venv/
 *.pem
 *.key
 
+# ML models — trained locally from data/training/, never committed (binary)
+backend/ml/models/*.joblib
+backend/ml/models/*.json
+
 # Local databases / uploads
 *.db
 *.sqlite3
