@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+
+# Env / secrets — never commit real values
+.env
+*.pem
+*.key
+
+# Local databases / uploads
+*.db
+*.sqlite3
+backend/uploads/
+uploads/
+
+# n8n / Docker data
+n8n_data/
+postgres_data/
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/
