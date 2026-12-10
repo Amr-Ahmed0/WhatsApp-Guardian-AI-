@@ -7,5 +7,13 @@ psycopg[binary]==3.2.4
 httpx==0.28.1
 python-multipart==0.0.20
 
+# Phase 1 — multimodal analysis
+PyMuPDF==1.25.5
+opencv-python-headless==4.10.0.84
+Pillow==11.1.0
+pytesseract==0.3.13
+python-docx==1.1.2
+openpyxl==3.1.5
+
 # Tests
 pytest==8.3.4
