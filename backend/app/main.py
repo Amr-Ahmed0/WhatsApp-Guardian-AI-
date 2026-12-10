@@ -12,6 +12,7 @@ from sqlalchemy import text
 from .analysis_api import router as analysis_router
 from .config import settings
 from .database import engine, init_db
+from .ingest_api import router as ingest_router
 
 
 @asynccontextmanager
@@ -22,6 +23,7 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(title=settings.app_name, version=settings.app_version, lifespan=lifespan)
 app.include_router(analysis_router)
+app.include_router(ingest_router)
 
 
 @app.get("/")
@@ -29,7 +31,7 @@ def root():
     return {
         "service": settings.app_name,
         "version": settings.app_version,
-        "phase": "2 — AI threat detection (ML + risk)",
+        "phase": "3 — n8n automation workflow",
         "docs": "/docs",
         "health": "/health",
     }

@@ -95,6 +95,8 @@ def _save_to_db(full: FullAnalysisResult) -> None:
                 message_id=full.metadata.get("message_id", "unknown"),
                 risk_score=full.risk_score,
                 risk_level=full.risk_level,
+                verdict=full.verdict,
+                quarantined=full.verdict == "malicious",
                 status=full.status,
             ))
             db.commit()
