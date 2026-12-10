@@ -1,14 +1,15 @@
-"""Minimal audit tables for Phase 0.
+"""Minimal audit tables for Phases 0-3.
 
-These store *that* a message was received and *that* an analysis row
-exists. They do NOT contain any detection result yet — risk_score /
-risk_level / verdict are filled by Phases 1-2 and must stay NULL /
-"unknown" until then. Unknown content is never classified as safe.
+They store *that* a message was received and *that* an analysis row
+exists. risk_score / risk_level / verdict are filled by Phases 1-2
+and must stay NULL / "unknown" until then. Unknown content is never
+classified as safe. Phase 3 adds `verdict` and `quarantined` to the
+analysis row — the n8n workflow records its routing decision here.
 """
 
 from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .database import Base
@@ -37,5 +38,9 @@ class AnalysisRecord(Base):
     # NULL until Phases 1-2 implement real scoring.
     risk_score: Mapped[int | None] = mapped_column(Integer, nullable=True)
     risk_level: Mapped[str] = mapped_column(String(20), default="unknown")
+    # Phase 2 verdict: safe / suspicious / malicious / unknown.
+    verdict: Mapped[str] = mapped_column(String(20), default="unknown")
+    # Phase 3: set by the n8n MALICIOUS branch (or explicit ingest flag).
+    quarantined: Mapped[bool] = mapped_column(Boolean, default=False)
     status: Mapped[str] = mapped_column(String(20), default="pending")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
