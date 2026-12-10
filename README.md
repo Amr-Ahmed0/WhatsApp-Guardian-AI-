@@ -5,15 +5,13 @@ analyses text, URLs, images, videos, PDFs and documents, scores the risk,
 routes the result through n8n, alerts on Telegram, and records everything
 in a dashboard.
 
-> **Status — Phase 1.** The multimodal analysis engine is implemented:
-> text, URL, image (OCR), PDF, video (frame OCR), TXT / DOCX / XLSX
-> analyzers behind `POST /analyse` and `POST /analyse/file`, each
-> returning the same standardized result. The ML / risk engine
-> (Phase 2), the n8n workflow (Phase 3), the dashboard and alerts
-> (Phase 4), WhatsApp integration (Phase 5) and end-to-end testing
-> (Phase 6) are **not** implemented yet. Analyzers report indicators
-> they found; they do not declare a message safe or malicious — that
-> verdict is Phase 2.
+> **Status — Phase 2.** The AI threat detection service is implemented:
+> ML text + URL classifiers, a 0–100 risk engine, threat-intel checks,
+> and an explanation (rule-based by default, LLM optional). See
+> [docs/MODEL.md](docs/MODEL.md) for the measured metrics. The n8n
+> workflow (Phase 3), the dashboard and alerts (Phase 4), WhatsApp
+> integration (Phase 5) and end-to-end testing (Phase 6) are **not**
+> implemented yet.
 
 ## Architecture
 
