@@ -5,14 +5,15 @@ analyses text, URLs, images, videos, PDFs and documents, scores the risk,
 routes the result through n8n, alerts on Telegram, and records everything
 in a dashboard.
 
-> **Status — Phase 0 only.** This repository currently contains the
-> foundation: project structure, FastAPI backend skeleton, database
-> configuration, n8n / PostgreSQL development environment, and a
-> health-check endpoint. The security analysis engine (Phase 1), the
-> ML / risk engine (Phase 2), the n8n workflow (Phase 3), the dashboard
-> and alerts (Phase 4), WhatsApp integration (Phase 5) and end-to-end
-> testing (Phase 6) are **not** implemented yet. Nothing here claims
-> to detect threats yet.
+> **Status — Phase 1.** The multimodal analysis engine is implemented:
+> text, URL, image (OCR), PDF, video (frame OCR), TXT / DOCX / XLSX
+> analyzers behind `POST /analyse` and `POST /analyse/file`, each
+> returning the same standardized result. The ML / risk engine
+> (Phase 2), the n8n workflow (Phase 3), the dashboard and alerts
+> (Phase 4), WhatsApp integration (Phase 5) and end-to-end testing
+> (Phase 6) are **not** implemented yet. Analyzers report indicators
+> they found; they do not declare a message safe or malicious — that
+> verdict is Phase 2.
 
 ## Architecture
 
@@ -65,7 +66,8 @@ python -m pytest backend/tests -v
 
 ```
 backend/            FastAPI app (app/main.py, config.py, database.py, models.py)
-backend/tests/      pytest tests (health endpoint only in Phase 0)
+backend/app/analyzers/  text, URL, image, PDF, video, document analyzers
+backend/tests/      pytest tests (health + analyzers + /analyse API)
 n8n/                n8n notes — workflow JSON arrives in Phase 3
 dashboard/          placeholder — dashboard arrives in Phase 4
 docs/               ARCHITECTURE.md, INSTALLATION.md
