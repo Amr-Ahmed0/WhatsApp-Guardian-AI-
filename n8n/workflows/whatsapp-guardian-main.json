@@ -2,7 +2,7 @@
   "name": "WhatsApp Guardian — Main",
   "nodes": [
     {
-      "id": "c95f7f1a-e590-47e3-98d4-e0d427e28088",
+      "id": "3f8cb153-edc1-4d0c-a53f-0f5f5e1b993b",
       "name": "Webhook",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
@@ -13,13 +13,13 @@
       "parameters": {
         "httpMethod": "POST",
         "path": "whatsapp-guardian",
-        "responseMode": "onReceived",
+        "responseMode": "responseNode",
         "options": {}
       },
-      "webhookId": "5b6ea27f-9c43-4a36-964b-ab5680b64fdd"
+      "webhookId": "f4d6f209-4a95-4760-9ec8-6e3a100ce3be"
     },
     {
-      "id": "ab29c5e7-dde6-49be-bcf1-7dcce593ac63",
+      "id": "e8397b29-95ea-4e5f-a001-1200cad1d664",
       "name": "Validate Payload",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -28,11 +28,11 @@
         0
       ],
       "parameters": {
-        "jsCode": "const b = $input.first().json;\nconst hasText = typeof b.text === 'string' && b.text.trim().length > 0;\nconst hasAttachment = !!b.attachment;\nconst valid = typeof b.message_id === 'string' && b.message_id.length > 0\n  && (hasText || hasAttachment);\nreturn [{ json: {\n  valid,\n  error: valid ? '' : 'message_id and text or attachment are required',\n  message_id: b.message_id || '',\n  sender: b.sender || 'unknown',\n  text: b.text || '',\n  content_type: b.content_type || 'text',\n  attachment: b.attachment || null,\n  source: b.source || 'simulator',\n  timestamp: b.timestamp || new Date().toISOString(),\n} }];"
+        "jsCode": "// The Webhook node wraps the posted JSON under `body`;\n// a manual/test run may pass it flat. Accept both.\nconst raw = $input.first().json;\nconst b = raw.body || raw;\nconst hasText = typeof b.text === 'string' && b.text.trim().length > 0;\nconst hasAttachment = !!b.attachment;\nconst valid = typeof b.message_id === 'string' && b.message_id.length > 0\n  && (hasText || hasAttachment);\nreturn [{ json: {\n  valid,\n  error: valid ? '' : 'message_id and text or attachment are required',\n  message_id: b.message_id || '',\n  sender: b.sender || 'unknown',\n  text: b.text || '',\n  content_type: b.content_type || 'text',\n  attachment: b.attachment || null,\n  source: b.source || 'simulator',\n  timestamp: b.timestamp || new Date().toISOString(),\n} }];"
       }
     },
     {
-      "id": "5381454b-1d32-4f6f-b528-0accfbf3bc5a",
+      "id": "4ea29377-094d-489a-a686-52874358eea7",
       "name": "Is Valid",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
@@ -63,7 +63,7 @@
       }
     },
     {
-      "id": "b900c81d-a808-41db-a58d-e1b00f661533",
+      "id": "1221fcd4-4d68-401e-8451-042cbe993ee2",
       "name": "Invalid Response",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -98,7 +98,7 @@
       }
     },
     {
-      "id": "4cdf5d6a-8c21-4898-b0b5-472ee1f8ecc8",
+      "id": "8343da25-c790-49d0-acf8-6d1a049f7462",
       "name": "Respond Invalid",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.4,
@@ -114,7 +114,7 @@
       }
     },
     {
-      "id": "b361c358-5e18-4689-8739-9b8789f94e63",
+      "id": "c97b71d5-688e-4949-92b9-2052b99cc1b3",
       "name": "Dedup Check",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -140,7 +140,7 @@
       "notes": "Set BACKEND_URL in n8n env (local: http://localhost:8000, Docker: http://backend:8000) — see docs/N8N.md."
     },
     {
-      "id": "67c16606-a5c1-4753-877e-532baca255d2",
+      "id": "043b66ef-5cce-4791-ad2b-0ce6729ab37b",
       "name": "Is Duplicate",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
@@ -171,7 +171,7 @@
       }
     },
     {
-      "id": "b0c9b2a9-5d19-43d2-919b-95ff8914565b",
+      "id": "76f0d7d2-9f5b-400d-bdb1-6c5ca53a1bc3",
       "name": "Duplicate Response",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -206,7 +206,7 @@
       }
     },
     {
-      "id": "d124377c-fb8f-4d70-b9e5-a9f963e3150d",
+      "id": "f4efc6ea-ee15-4ea6-8b5e-63759244574e",
       "name": "Respond Duplicate",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.4,
@@ -222,7 +222,7 @@
       }
     },
     {
-      "id": "957529f3-cbe6-4d6c-b27b-1ae81527bad4",
+      "id": "0d7fa778-8543-4d09-b2bf-b2ab39c78875",
       "name": "Identify Type",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -235,7 +235,7 @@
       }
     },
     {
-      "id": "9363af09-9439-4273-ac77-547c7748164e",
+      "id": "5bf2ca5c-2902-438d-bce6-97862d00c6d2",
       "name": "Extract Content",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -248,7 +248,7 @@
       }
     },
     {
-      "id": "edad49d5-c963-4a00-a53a-bf50549e6069",
+      "id": "c68bb2b1-6337-4869-b538-da3d57dda964",
       "name": "Analyse Message",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -279,7 +279,7 @@
       "notes": "Retries 3 times on failure. If the backend is still down, the flow routes to Unknown / manual review — never to Safe."
     },
     {
-      "id": "8ff69417-ef5f-479d-8686-a68c3c7c5508",
+      "id": "fb0976a6-82e2-41d5-8162-10ebe16bf973",
       "name": "Analysis OK",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
@@ -319,7 +319,7 @@
       }
     },
     {
-      "id": "2f446dc8-1ac1-45d5-bf46-03fa037ba55c",
+      "id": "9e4de36f-53ff-45e2-ae91-c8cff2b1f794",
       "name": "Analysis Failed",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -378,7 +378,7 @@
       }
     },
     {
-      "id": "5ace7391-0154-4e27-867b-4aa9fab9a5c7",
+      "id": "d9d7b45a-5773-4f5f-a158-b8724b332726",
       "name": "Route by Verdict",
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
@@ -409,7 +409,7 @@
       }
     },
     {
-      "id": "51a379ac-0378-4cb5-ae6b-4344fbe735db",
+      "id": "63b246c6-9532-43e2-83b9-ed6ad5365024",
       "name": "Store Safe",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -430,7 +430,7 @@
       }
     },
     {
-      "id": "db35edc6-977c-4e4e-ab81-4569eece1cfd",
+      "id": "d79c4df1-e19d-46c7-9906-4e02c3a7a63e",
       "name": "Store Suspicious",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -451,7 +451,7 @@
       }
     },
     {
-      "id": "9448b9dc-da28-4c33-8dc3-a169fe9a737a",
+      "id": "f3b67b74-0d8e-4cae-bf13-b9d45763ab0d",
       "name": "Store Malicious",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -472,7 +472,7 @@
       }
     },
     {
-      "id": "8847a422-b0f0-4532-9221-f6980062d02b",
+      "id": "8f57d0e0-d510-4a77-9975-65f44dd17b5d",
       "name": "Store Unknown",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -493,7 +493,7 @@
       }
     },
     {
-      "id": "8d209939-f714-4eb0-85b5-f721f103f77e",
+      "id": "53592adc-73f8-4a51-abd8-4ff54812a9b7",
       "name": "Store Failed",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -514,7 +514,7 @@
       }
     },
     {
-      "id": "9726b97f-ffc6-4f3a-93ed-86b3dcc66cc9",
+      "id": "44bbb18f-e040-4005-9070-930ccdaed5ca",
       "name": "Warn User",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.1,
@@ -543,7 +543,7 @@
       "notes": "After importing, point this node at the 'WhatsApp Guardian — Notify' sub-workflow (its id is assigned by n8n on import)."
     },
     {
-      "id": "f2b9f10c-0f4f-4ff5-8bf3-2bef4effed7d",
+      "id": "b2700e56-99cb-456a-89d9-e1c6247e1f0a",
       "name": "Alert Critical",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.1,
@@ -572,7 +572,7 @@
       "notes": "After importing, point this node at the 'WhatsApp Guardian — Notify' sub-workflow (its id is assigned by n8n on import)."
     },
     {
-      "id": "d60413a9-90a6-4115-b6a6-74abfb4a370e",
+      "id": "04711ae4-5e38-4995-86e8-ea0526fb2c64",
       "name": "Manual Review",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.1,
@@ -601,7 +601,7 @@
       "notes": "After importing, point this node at the 'WhatsApp Guardian — Notify' sub-workflow (its id is assigned by n8n on import)."
     },
     {
-      "id": "7abb380e-00f1-408e-967a-75901d9bbf70",
+      "id": "fc5f5825-68cc-4092-bdb6-c0dcd7f547aa",
       "name": "Respond Safe",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.4,
@@ -617,7 +617,7 @@
       }
     },
     {
-      "id": "2a0429da-0291-47ed-91dd-86c81431b270",
+      "id": "46f681b6-6cbf-4086-9ed5-477d04f27935",
       "name": "Respond Suspicious",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.4,
@@ -633,7 +633,7 @@
       }
     },
     {
-      "id": "107415bc-516c-422d-a098-013f15e6aadc",
+      "id": "30ba02e8-76de-4b53-ac6d-6cde7a363e7c",
       "name": "Respond Malicious",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.4,
@@ -649,7 +649,7 @@
       }
     },
     {
-      "id": "dd49243c-de28-47fb-80c6-5ca3aa705bd3",
+      "id": "5cff8c55-dec2-4fd7-851c-551c4f31ac84",
       "name": "Respond Unknown",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.4,
