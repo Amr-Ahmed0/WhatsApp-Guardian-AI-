@@ -90,12 +90,18 @@ Telegram delivery is Phase 4.
 
 ## Limitations
 
-- The workflow was validated as JSON (all connections resolve, all
-  backend URLs use `$env.BACKEND_URL`) and end-to-end via the
-  simulator, but a live n8n import was **not** run on this machine
-  (no Docker here; `npx n8n` download did not complete in the time
-  available). Import it in Docker and run the test payloads above
-  before relying on it.
+- Live n8n check (10 Dec 2026, n8n 2.50.8 via `npx`): both workflows
+  imported and published successfully, and the `whatsapp-guardian`
+  webhook registered. A live webhook run has not completed yet: the
+  HTTP nodes read the backend address from `$env.BACKEND_URL`, and
+  this n8n version denies env-var access in expressions by default,
+  so the Dedup Check node fails before reaching the backend. The
+  routing itself was verified end-to-end with the simulator (same
+  decision table, same endpoints).
+- The Webhook node uses `responseMode: responseNode`, so the workflow
+  answers through its Respond to Webhook nodes (one per branch).
+  The Validate node accepts the payload both flat and under `body`
+  (the Webhook node wraps posted JSON under `body`).
 - File attachments: the workflow forwards `attachment.url`/`path` as a
   reference only. Downloading an attachment and calling
   `POST /analyse/file` is not wired yet — that is part of Phase 5
