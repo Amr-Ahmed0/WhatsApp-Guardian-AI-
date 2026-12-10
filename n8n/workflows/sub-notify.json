@@ -1,0 +1,106 @@
+{
+  "name": "WhatsApp Guardian — Notify",
+  "nodes": [
+    {
+      "id": "be05910e-9a91-4777-9715-b952865e17a0",
+      "name": "Execute Workflow Trigger",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "9b82ff3f-600b-4801-a685-712b7005e521",
+      "name": "Build Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const i = $input.first().json;\nreturn [{ json: {\n  severity: i.severity || 'info',\n  message_id: i.message_id || '',\n  risk_score: i.risk_score ?? null,\n  risk_level: i.risk_level || 'unknown',\n  verdict: i.verdict || 'unknown',\n  action: i.action || '',\n  explanation: i.explanation || '',\n  channel: 'log',\n  delivered: false,\n  note: 'Telegram delivery is Phase 4 — this alert is logged only, not sent anywhere.',\n  created_at: new Date().toISOString(),\n} }];"
+      }
+    },
+    {
+      "id": "50e6ec77-e086-43c5-8e2f-85f45bf06f59",
+      "name": "Log Alert",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "severity",
+              "type": "string",
+              "value": "={{ $json.severity }}"
+            },
+            {
+              "id": "a2",
+              "name": "message_id",
+              "type": "string",
+              "value": "={{ $json.message_id }}"
+            },
+            {
+              "id": "a3",
+              "name": "action",
+              "type": "string",
+              "value": "={{ $json.action }}"
+            },
+            {
+              "id": "a4",
+              "name": "channel",
+              "type": "string",
+              "value": "log"
+            },
+            {
+              "id": "a5",
+              "name": "delivered",
+              "type": "boolean",
+              "value": false
+            }
+          ]
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Execute Workflow Trigger": {
+      "main": [
+        [
+          {
+            "node": "Build Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Alert": {
+      "main": [
+        [
+          {
+            "node": "Log Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Africa/Cairo"
+  },
+  "pinData": {}
+}
