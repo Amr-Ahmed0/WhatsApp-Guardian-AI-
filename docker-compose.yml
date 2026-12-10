@@ -18,6 +18,7 @@ services:
   n8n:
     image: n8nio/n8n:latest
     environment:
+      BACKEND_URL: http://backend:8000
       DB_TYPE: postgresdb
       DB_POSTGRESDB_HOST: postgres
       DB_POSTGRESDB_PORT: 5432
@@ -44,7 +45,7 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-    # Phase 0: health endpoint only. Analysis routes arrive in Phases 1-2.
+    # Phase 3: analysis + ingest endpoints; n8n workflow calls them.
 
 volumes:
   postgres_data:
