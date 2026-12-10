@@ -37,12 +37,19 @@ nodes = [
     node("Webhook", "n8n-nodes-base.webhook", 2, [0, 0], {
         "httpMethod": "POST",
         "path": "whatsapp-guardian",
-        "responseMode": "onReceived",
+        # "responseNode": the workflow answers through its Respond to
+        # Webhook nodes (one per branch, each with its own status code).
+        # "onReceived" would answer immediately and reject the Respond
+        # nodes as unused.
+        "responseMode": "responseNode",
         "options": {},
     }, webhookId=str(uuid.uuid4())),
     node("Validate Payload", "n8n-nodes-base.code", 2, [220, 0], {
         "jsCode": (
-            "const b = $input.first().json;\n"
+            "// The Webhook node wraps the posted JSON under `body`;\n"
+            "// a manual/test run may pass it flat. Accept both.\n"
+            "const raw = $input.first().json;\n"
+            "const b = raw.body || raw;\n"
             "const hasText = typeof b.text === 'string' && b.text.trim().length > 0;\n"
             "const hasAttachment = !!b.attachment;\n"
             "const valid = typeof b.message_id === 'string' && b.message_id.length > 0\n"
