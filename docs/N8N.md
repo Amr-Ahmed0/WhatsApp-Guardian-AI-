@@ -49,6 +49,10 @@ routed to Safe.
    - local n8n: `http://localhost:8000`
    - n8n in Docker Compose: `http://backend:8000` (already set in
      `docker-compose.yml`).
+   Also set `N8N_BLOCK_ENV_ACCESS_IN_NODE=false` — n8n 2.x blocks
+   `$env` access in expressions by default, and the workflow reads
+   the backend address from `$env.BACKEND_URL`. This is already set
+   in `docker-compose.yml`.
 4. Import **both** workflow files (Workflows → Import from File),
    then activate the main workflow.
 5. **Link the sub-workflow:** n8n assigns workflow ids on import, so
@@ -90,18 +94,29 @@ Telegram delivery is Phase 4.
 
 ## Limitations
 
-- Live n8n check (10 Dec 2026, n8n 2.50.8 via `npx`): both workflows
-  imported and published successfully, and the `whatsapp-guardian`
-  webhook registered. A live webhook run has not completed yet: the
-  HTTP nodes read the backend address from `$env.BACKEND_URL`, and
-  this n8n version denies env-var access in expressions by default,
-  so the Dedup Check node fails before reaching the backend. The
-  routing itself was verified end-to-end with the simulator (same
-  decision table, same endpoints).
+- Live n8n check (10 Dec 2026, n8n 2.50.8): both workflows imported
+  and published, webhook `whatsapp-guardian` registered, and all five
+  webhook scenarios verified live against the real backend:
+  safe → `allowed`, suspicious → `user_review_required`,
+  malicious → `quarantined`, duplicate → `duplicate`,
+  invalid → HTTP 400 `rejected`. Stored rows confirm the routing
+  (malicious 90 Critical quarantined, safe 5 Low, suspicious 46
+  Suspicious), and the Notify sub-workflow ran for the warning and
+  critical alerts (log-only, no Telegram yet).
 - The Webhook node uses `responseMode: responseNode`, so the workflow
   answers through its Respond to Webhook nodes (one per branch).
   The Validate node accepts the payload both flat and under `body`
   (the Webhook node wraps posted JSON under `body`).
+- Local-run notes (this machine only; Docker Compose is unaffected):
+  `BACKEND_URL` must be `http://127.0.0.1:8000`, not `localhost`,
+  because n8n's HTTP client resolves `localhost` to `::1` and the
+  backend listens on IPv4 only. Start n8n with
+  `N8N_BLOCK_ENV_ACCESS_IN_NODE=false` and without the machine's
+  proxy variables, or its HTTP nodes cannot reach the local backend.
+  After importing, link the three Execute Workflow nodes to the
+  Notify sub-workflow: they store `workflowId` as a resource-locator
+  object, and the alert payload is prepared by a Set node before
+  each of them (the Notify trigger accepts all data).
 - File attachments: the workflow forwards `attachment.url`/`path` as a
   reference only. Downloading an attachment and calling
   `POST /analyse/file` is not wired yet — that is part of Phase 5
