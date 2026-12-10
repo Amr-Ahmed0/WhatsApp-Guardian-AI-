@@ -2,7 +2,7 @@
   "name": "WhatsApp Guardian — Main",
   "nodes": [
     {
-      "id": "3f8cb153-edc1-4d0c-a53f-0f5f5e1b993b",
+      "id": "0d6750ca-4750-4acc-a8b1-8d490274f618",
       "name": "Webhook",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
@@ -16,10 +16,10 @@
         "responseMode": "responseNode",
         "options": {}
       },
-      "webhookId": "f4d6f209-4a95-4760-9ec8-6e3a100ce3be"
+      "webhookId": "b51cd466-10ad-4348-afc6-9ca812641989"
     },
     {
-      "id": "e8397b29-95ea-4e5f-a001-1200cad1d664",
+      "id": "8b96f38d-c989-4d98-8e90-e31437c3d097",
       "name": "Validate Payload",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -32,7 +32,7 @@
       }
     },
     {
-      "id": "4ea29377-094d-489a-a686-52874358eea7",
+      "id": "37b6bef2-38e3-4df4-93d4-fd518393ae2c",
       "name": "Is Valid",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
@@ -63,7 +63,7 @@
       }
     },
     {
-      "id": "1221fcd4-4d68-401e-8451-042cbe993ee2",
+      "id": "afd187de-25bf-4e07-bada-2ef6498991f4",
       "name": "Invalid Response",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -98,7 +98,7 @@
       }
     },
     {
-      "id": "8343da25-c790-49d0-acf8-6d1a049f7462",
+      "id": "a4aa328a-3db1-4780-94cf-78ca08461154",
       "name": "Respond Invalid",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.4,
@@ -114,7 +114,7 @@
       }
     },
     {
-      "id": "c97b71d5-688e-4949-92b9-2052b99cc1b3",
+      "id": "0dae49a6-d1d3-473b-b310-294d93d3abba",
       "name": "Dedup Check",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -140,7 +140,7 @@
       "notes": "Set BACKEND_URL in n8n env (local: http://localhost:8000, Docker: http://backend:8000) — see docs/N8N.md."
     },
     {
-      "id": "043b66ef-5cce-4791-ad2b-0ce6729ab37b",
+      "id": "5a1f914c-a4cc-48d4-ab7f-00b8ab16a531",
       "name": "Is Duplicate",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
@@ -171,7 +171,7 @@
       }
     },
     {
-      "id": "76f0d7d2-9f5b-400d-bdb1-6c5ca53a1bc3",
+      "id": "32306808-41e9-46ba-90f2-08bd8dbdca66",
       "name": "Duplicate Response",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -206,7 +206,7 @@
       }
     },
     {
-      "id": "f4efc6ea-ee15-4ea6-8b5e-63759244574e",
+      "id": "de2b1b17-09ac-4848-8695-34ca9d1357ea",
       "name": "Respond Duplicate",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.4,
@@ -222,7 +222,7 @@
       }
     },
     {
-      "id": "0d7fa778-8543-4d09-b2bf-b2ab39c78875",
+      "id": "491f8efb-dd04-4320-8d33-22625f327f57",
       "name": "Identify Type",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -231,11 +231,11 @@
         0
       ],
       "parameters": {
-        "jsCode": "const item = $input.first().json;\nconst att = item.attachment;\nlet type = item.content_type || 'text';\nif (att && att.mime_type) {\n  const m = att.mime_type;\n  if (m.startsWith('image/')) type = 'image';\n  else if (m === 'application/pdf') type = 'pdf';\n  else if (m.startsWith('video/')) type = 'video';\n  else type = 'document';\n}\nreturn [{ json: { ...item, content_type: type } }];"
+        "jsCode": "// The Dedup Check returns a full HTTP response, so the\n// original message fields are restored from Validate Payload.\nconst item = $('Validate Payload').first().json;\nconst att = item.attachment;\nlet type = item.content_type || 'text';\nif (att && att.mime_type) {\n  const m = att.mime_type;\n  if (m.startsWith('image/')) type = 'image';\n  else if (m === 'application/pdf') type = 'pdf';\n  else if (m.startsWith('video/')) type = 'video';\n  else type = 'document';\n}\nreturn [{ json: { ...item, content_type: type } }];"
       }
     },
     {
-      "id": "5bf2ca5c-2902-438d-bce6-97862d00c6d2",
+      "id": "72965277-690b-4a50-84b4-0fd0481ff3fb",
       "name": "Extract Content",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -248,7 +248,7 @@
       }
     },
     {
-      "id": "c68bb2b1-6337-4869-b538-da3d57dda964",
+      "id": "297b803b-fb1b-4fc8-bdec-9da1df2af5ff",
       "name": "Analyse Message",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -279,7 +279,7 @@
       "notes": "Retries 3 times on failure. If the backend is still down, the flow routes to Unknown / manual review — never to Safe."
     },
     {
-      "id": "fb0976a6-82e2-41d5-8162-10ebe16bf973",
+      "id": "6bd5aacc-9e0b-42ef-bde8-12bf7893009b",
       "name": "Analysis OK",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
@@ -319,7 +319,7 @@
       }
     },
     {
-      "id": "9e4de36f-53ff-45e2-ae91-c8cff2b1f794",
+      "id": "6f9b4b72-cba8-4f3e-9c41-1e44c7f24c9e",
       "name": "Analysis Failed",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -378,7 +378,7 @@
       }
     },
     {
-      "id": "d9d7b45a-5773-4f5f-a158-b8724b332726",
+      "id": "b153ec7f-c580-4e60-87a8-432911aafad8",
       "name": "Route by Verdict",
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
@@ -387,19 +387,100 @@
         0
       ],
       "parameters": {
+        "mode": "rules",
         "rules": {
           "values": [
             {
-              "value": "safe"
+              "outputKey": "safe",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose"
+                },
+                "conditions": [
+                  {
+                    "id": "safe",
+                    "leftValue": "={{ $json.body.verdict }}",
+                    "rightValue": "safe",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
             },
             {
-              "value": "suspicious"
+              "outputKey": "suspicious",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose"
+                },
+                "conditions": [
+                  {
+                    "id": "suspicious",
+                    "leftValue": "={{ $json.body.verdict }}",
+                    "rightValue": "suspicious",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
             },
             {
-              "value": "malicious"
+              "outputKey": "malicious",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose"
+                },
+                "conditions": [
+                  {
+                    "id": "malicious",
+                    "leftValue": "={{ $json.body.verdict }}",
+                    "rightValue": "malicious",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
             },
             {
-              "value": "unknown"
+              "outputKey": "unknown",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose"
+                },
+                "conditions": [
+                  {
+                    "id": "unknown",
+                    "leftValue": "={{ $json.body.verdict }}",
+                    "rightValue": "unknown",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
             }
           ]
         },
@@ -409,7 +490,7 @@
       }
     },
     {
-      "id": "63b246c6-9532-43e2-83b9-ed6ad5365024",
+      "id": "fd779d16-ec44-4f03-8795-9d83437ac0cd",
       "name": "Store Safe",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -422,7 +503,7 @@
         "url": "= {{$env.BACKEND_URL}}/ingest",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "= {{ JSON.stringify({ message_id: $json.body.message_id, sender: $json.body.sender, content_type: $json.body.content_type, text: $json.body.extracted_text, source: $json.body.source, risk_score: $json.body.risk_score, risk_level: $json.body.risk_level, verdict: $json.body.verdict, quarantined: false, status: $json.body.status, explanation: $json.body.explanation }) }}",
+        "jsonBody": "= {{ JSON.stringify({ message_id: $json.body.metadata.message_id, sender: $json.body.metadata.sender, content_type: $json.body.content_type, text: $json.body.extracted_text, source: $json.body.metadata.source, risk_score: $json.body.risk_score, risk_level: $json.body.risk_level, verdict: $json.body.verdict, quarantined: false, status: $json.body.status, explanation: $json.body.explanation }) }}",
         "options": {
           "timeout": 10000
         },
@@ -430,7 +511,7 @@
       }
     },
     {
-      "id": "d79c4df1-e19d-46c7-9906-4e02c3a7a63e",
+      "id": "3b8265cd-a025-4096-a4b1-b0b053ac0fd4",
       "name": "Store Suspicious",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -443,7 +524,7 @@
         "url": "= {{$env.BACKEND_URL}}/ingest",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "= {{ JSON.stringify({ message_id: $json.body.message_id, sender: $json.body.sender, content_type: $json.body.content_type, text: $json.body.extracted_text, source: $json.body.source, risk_score: $json.body.risk_score, risk_level: $json.body.risk_level, verdict: $json.body.verdict, quarantined: false, status: $json.body.status, explanation: $json.body.explanation }) }}",
+        "jsonBody": "= {{ JSON.stringify({ message_id: $json.body.metadata.message_id, sender: $json.body.metadata.sender, content_type: $json.body.content_type, text: $json.body.extracted_text, source: $json.body.metadata.source, risk_score: $json.body.risk_score, risk_level: $json.body.risk_level, verdict: $json.body.verdict, quarantined: false, status: $json.body.status, explanation: $json.body.explanation }) }}",
         "options": {
           "timeout": 10000
         },
@@ -451,7 +532,7 @@
       }
     },
     {
-      "id": "f3b67b74-0d8e-4cae-bf13-b9d45763ab0d",
+      "id": "ec58f76f-55b7-4549-a1db-b80c12b02fdc",
       "name": "Store Malicious",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -464,7 +545,7 @@
         "url": "= {{$env.BACKEND_URL}}/ingest",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "= {{ JSON.stringify({ message_id: $json.body.message_id, sender: $json.body.sender, content_type: $json.body.content_type, text: $json.body.extracted_text, source: $json.body.source, risk_score: $json.body.risk_score, risk_level: $json.body.risk_level, verdict: $json.body.verdict, quarantined: true, status: $json.body.status, explanation: $json.body.explanation }) }}",
+        "jsonBody": "= {{ JSON.stringify({ message_id: $json.body.metadata.message_id, sender: $json.body.metadata.sender, content_type: $json.body.content_type, text: $json.body.extracted_text, source: $json.body.metadata.source, risk_score: $json.body.risk_score, risk_level: $json.body.risk_level, verdict: $json.body.verdict, quarantined: true, status: $json.body.status, explanation: $json.body.explanation }) }}",
         "options": {
           "timeout": 10000
         },
@@ -472,7 +553,7 @@
       }
     },
     {
-      "id": "8f57d0e0-d510-4a77-9975-65f44dd17b5d",
+      "id": "62d5a65d-f9fa-4c09-944a-7c48c51ac7aa",
       "name": "Store Unknown",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -485,7 +566,7 @@
         "url": "= {{$env.BACKEND_URL}}/ingest",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "= {{ JSON.stringify({ message_id: $json.body.message_id, sender: $json.body.sender, content_type: $json.body.content_type, text: $json.body.extracted_text, source: $json.body.source, risk_score: $json.body.risk_score, risk_level: $json.body.risk_level, verdict: \"unknown\", quarantined: false, status: $json.body.status, explanation: $json.body.explanation }) }}",
+        "jsonBody": "= {{ JSON.stringify({ message_id: $json.body.metadata.message_id, sender: $json.body.metadata.sender, content_type: $json.body.content_type, text: $json.body.extracted_text, source: $json.body.metadata.source, risk_score: $json.body.risk_score, risk_level: $json.body.risk_level, verdict: \"unknown\", quarantined: false, status: $json.body.status, explanation: $json.body.explanation }) }}",
         "options": {
           "timeout": 10000
         },
@@ -493,7 +574,7 @@
       }
     },
     {
-      "id": "53592adc-73f8-4a51-abd8-4ff54812a9b7",
+      "id": "cb0013b8-4911-48c1-a06e-ec7896d588be",
       "name": "Store Failed",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -514,99 +595,249 @@
       }
     },
     {
-      "id": "44bbb18f-e040-4005-9070-930ccdaed5ca",
-      "name": "Warn User",
-      "type": "n8n-nodes-base.executeWorkflow",
-      "typeVersion": 1.1,
+      "id": "d059a382-6a88-47e6-b85a-09d01052ad8f",
+      "name": "Prepare Warning",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
       "position": [
         2420,
         0
       ],
       "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "severity",
+              "type": "string",
+              "value": "warning"
+            },
+            {
+              "id": "a2",
+              "name": "message_id",
+              "type": "string",
+              "value": "={{ $('Route by Verdict').first().json.body.metadata.message_id }}"
+            },
+            {
+              "id": "a3",
+              "name": "risk_score",
+              "type": "number",
+              "value": "={{ $('Route by Verdict').first().json.body.risk_score }}"
+            },
+            {
+              "id": "a4",
+              "name": "risk_level",
+              "type": "string",
+              "value": "={{ $('Route by Verdict').first().json.body.risk_level }}"
+            },
+            {
+              "id": "a5",
+              "name": "verdict",
+              "type": "string",
+              "value": "suspicious"
+            },
+            {
+              "id": "a6",
+              "name": "action",
+              "type": "string",
+              "value": "user_review_required"
+            },
+            {
+              "id": "a7",
+              "name": "explanation",
+              "type": "string",
+              "value": "={{ $('Route by Verdict').first().json.body.explanation }}"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "3cd9153d-a6d1-44f0-8b25-79dfab795bfb",
+      "name": "Warn User",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.1,
+      "position": [
+        2640,
+        0
+      ],
+      "parameters": {
         "source": "database",
-        "workflowId": "",
-        "workflowInputs": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "severity": "warning",
-            "message_id": "={{ $('Route by Verdict').first().json.body.message_id }}",
-            "risk_score": "={{ $('Route by Verdict').first().json.body.risk_score }}",
-            "risk_level": "={{ $('Route by Verdict').first().json.body.risk_level }}",
-            "verdict": "suspicious",
-            "action": "user_review_required",
-            "explanation": "={{ $('Route by Verdict').first().json.body.explanation }}"
-          },
-          "matchingColumns": [],
-          "schema": []
+        "workflowId": {
+          "__rl": true,
+          "value": "",
+          "mode": "id",
+          "cachedResultName": ""
         }
       },
       "notes": "After importing, point this node at the 'WhatsApp Guardian — Notify' sub-workflow (its id is assigned by n8n on import)."
     },
     {
-      "id": "b2700e56-99cb-456a-89d9-e1c6247e1f0a",
-      "name": "Alert Critical",
-      "type": "n8n-nodes-base.executeWorkflow",
-      "typeVersion": 1.1,
+      "id": "7d1de7a4-1710-4c6b-9953-ed1bbadc3c37",
+      "name": "Prepare Alert",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
       "position": [
         2420,
         220
       ],
       "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "severity",
+              "type": "string",
+              "value": "critical"
+            },
+            {
+              "id": "a2",
+              "name": "message_id",
+              "type": "string",
+              "value": "={{ $('Route by Verdict').first().json.body.metadata.message_id }}"
+            },
+            {
+              "id": "a3",
+              "name": "risk_score",
+              "type": "number",
+              "value": "={{ $('Route by Verdict').first().json.body.risk_score }}"
+            },
+            {
+              "id": "a4",
+              "name": "risk_level",
+              "type": "string",
+              "value": "={{ $('Route by Verdict').first().json.body.risk_level }}"
+            },
+            {
+              "id": "a5",
+              "name": "verdict",
+              "type": "string",
+              "value": "malicious"
+            },
+            {
+              "id": "a6",
+              "name": "action",
+              "type": "string",
+              "value": "quarantined"
+            },
+            {
+              "id": "a7",
+              "name": "explanation",
+              "type": "string",
+              "value": "={{ $('Route by Verdict').first().json.body.explanation }}"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a6e93abb-1dda-409c-95cf-4b6af56e4377",
+      "name": "Alert Critical",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.1,
+      "position": [
+        2640,
+        220
+      ],
+      "parameters": {
         "source": "database",
-        "workflowId": "",
-        "workflowInputs": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "severity": "critical",
-            "message_id": "={{ $('Route by Verdict').first().json.body.message_id }}",
-            "risk_score": "={{ $('Route by Verdict').first().json.body.risk_score }}",
-            "risk_level": "={{ $('Route by Verdict').first().json.body.risk_level }}",
-            "verdict": "malicious",
-            "action": "quarantined",
-            "explanation": "={{ $('Route by Verdict').first().json.body.explanation }}"
-          },
-          "matchingColumns": [],
-          "schema": []
+        "workflowId": {
+          "__rl": true,
+          "value": "",
+          "mode": "id",
+          "cachedResultName": ""
         }
       },
       "notes": "After importing, point this node at the 'WhatsApp Guardian — Notify' sub-workflow (its id is assigned by n8n on import)."
     },
     {
-      "id": "04711ae4-5e38-4995-86e8-ea0526fb2c64",
-      "name": "Manual Review",
-      "type": "n8n-nodes-base.executeWorkflow",
-      "typeVersion": 1.1,
+      "id": "50e14ea6-70f0-4b13-b6fc-d477f1dbf454",
+      "name": "Prepare Review",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
       "position": [
         2420,
         440
       ],
       "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "severity",
+              "type": "string",
+              "value": "high"
+            },
+            {
+              "id": "a2",
+              "name": "message_id",
+              "type": "string",
+              "value": "={{ $('Analysis Failed').first().json.message_id }}"
+            },
+            {
+              "id": "a3",
+              "name": "risk_score",
+              "type": "number",
+              "value": 0
+            },
+            {
+              "id": "a4",
+              "name": "risk_level",
+              "type": "string",
+              "value": "unknown"
+            },
+            {
+              "id": "a5",
+              "name": "verdict",
+              "type": "string",
+              "value": "unknown"
+            },
+            {
+              "id": "a6",
+              "name": "action",
+              "type": "string",
+              "value": "manual_review"
+            },
+            {
+              "id": "a7",
+              "name": "explanation",
+              "type": "string",
+              "value": "={{ $('Analysis Failed').first().json.reason }}"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "cf973fe3-12a4-43a3-9038-2dff200890ab",
+      "name": "Manual Review",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.1,
+      "position": [
+        2640,
+        440
+      ],
+      "parameters": {
         "source": "database",
-        "workflowId": "",
-        "workflowInputs": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "severity": "high",
-            "message_id": "={{ $('Analysis Failed').first().json.message_id }}",
-            "risk_score": null,
-            "risk_level": "unknown",
-            "verdict": "unknown",
-            "action": "manual_review",
-            "explanation": "={{ $('Analysis Failed').first().json.reason }}"
-          },
-          "matchingColumns": [],
-          "schema": []
+        "workflowId": {
+          "__rl": true,
+          "value": "",
+          "mode": "id",
+          "cachedResultName": ""
         }
       },
       "notes": "After importing, point this node at the 'WhatsApp Guardian — Notify' sub-workflow (its id is assigned by n8n on import)."
     },
     {
-      "id": "fc5f5825-68cc-4092-bdb6-c0dcd7f547aa",
+      "id": "e5fd0d3f-cecc-4eba-9a67-3b923c8b8868",
       "name": "Respond Safe",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.4,
       "position": [
-        2640,
+        2860,
         -220
       ],
       "parameters": {
@@ -617,12 +848,12 @@
       }
     },
     {
-      "id": "46f681b6-6cbf-4086-9ed5-477d04f27935",
+      "id": "749ac319-25a5-4753-b218-c817b6cdb770",
       "name": "Respond Suspicious",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.4,
       "position": [
-        2640,
+        2860,
         0
       ],
       "parameters": {
@@ -633,12 +864,12 @@
       }
     },
     {
-      "id": "30ba02e8-76de-4b53-ac6d-6cde7a363e7c",
+      "id": "5698eaff-f246-409b-b409-6ff6483ee77c",
       "name": "Respond Malicious",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.4,
       "position": [
-        2640,
+        2860,
         220
       ],
       "parameters": {
@@ -649,12 +880,12 @@
       }
     },
     {
-      "id": "5cff8c55-dec2-4fd7-851c-551c4f31ac84",
+      "id": "afad65a5-9a9f-4d06-ab5d-f80fb1bbf53c",
       "name": "Respond Unknown",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.4,
       "position": [
-        2640,
+        2860,
         440
       ],
       "parameters": {
@@ -823,7 +1054,7 @@
       "main": [
         [
           {
-            "node": "Manual Review",
+            "node": "Prepare Review",
             "type": "main",
             "index": 0
           }
@@ -884,6 +1115,17 @@
       "main": [
         [
           {
+            "node": "Prepare Warning",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Warning": {
+      "main": [
+        [
+          {
             "node": "Warn User",
             "type": "main",
             "index": 0
@@ -903,6 +1145,17 @@
       ]
     },
     "Store Malicious": {
+      "main": [
+        [
+          {
+            "node": "Prepare Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Alert": {
       "main": [
         [
           {
@@ -929,6 +1182,17 @@
         [
           {
             "node": "Respond Unknown",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Review": {
+      "main": [
+        [
+          {
+            "node": "Manual Review",
             "type": "main",
             "index": 0
           }
