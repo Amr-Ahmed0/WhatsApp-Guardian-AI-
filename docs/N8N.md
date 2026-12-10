@@ -88,9 +88,13 @@ python scripts/simulate_n8n.py --backend http://localhost:8000 --scenario all
 
 ## Notifications — honest scope
 
-The Notify sub-workflow **logs the alert only** (`channel: "log"`,
-`delivered: false`). No message is sent anywhere in Phase 3.
-Telegram delivery is Phase 4.
+Phase 4: the Notify sub-workflow calls `POST /alerts` on the
+backend, which owns Telegram delivery and records whether it
+really went out. With `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`
+set, the alert is sent and `delivered: true`; without them (or if
+Telegram rejects it) the alert is recorded as log-only with
+`delivered: false` and an error — never claimed sent. See
+[docs/DASHBOARD.md](DASHBOARD.md) for the Telegram setup.
 
 ## Limitations
 
@@ -102,7 +106,8 @@ Telegram delivery is Phase 4.
   invalid → HTTP 400 `rejected`. Stored rows confirm the routing
   (malicious 90 Critical quarantined, safe 5 Low, suspicious 46
   Suspicious), and the Notify sub-workflow ran for the warning and
-  critical alerts (log-only, no Telegram yet).
+  critical alerts (Phase 4: via `POST /alerts`; log-only here
+  because no Telegram token was configured).
 - The Webhook node uses `responseMode: responseNode`, so the workflow
   answers through its Respond to Webhook nodes (one per branch).
   The Validate node accepts the payload both flat and under `body`

@@ -44,12 +44,15 @@ services:
     build: ./backend
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-guardian}:${POSTGRES_PASSWORD:-guardian}@postgres:5432/${POSTGRES_DB:-guardian}
+      # Phase 4: Telegram alerts (optional — empty means log-only).
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
     ports:
       - "8000:8000"
     depends_on:
       postgres:
         condition: service_healthy
-    # Phase 3: analysis + ingest endpoints; n8n workflow calls them.
+    # Phase 4: analysis + ingest + alerts/stats/dashboard endpoints.
 
 volumes:
   postgres_data:

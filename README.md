@@ -5,14 +5,15 @@ analyses text, URLs, images, videos, PDFs and documents, scores the risk,
 routes the result through n8n, alerts on Telegram, and records everything
 in a dashboard.
 
-> **Status — Phase 3.** The n8n automation workflow is implemented:
-> importable main + Notify sub-workflow (`n8n/workflows/`), with
-> webhook → validate → dedup → FastAPI analysis → route by verdict
-> (safe / suspicious / malicious / unknown) → store + respond, plus
-> `GET /messages/{id}` and idempotent `POST /ingest` in the backend.
-> See [docs/N8N.md](docs/N8N.md). The dashboard and alerts (Phase 4),
-> WhatsApp integration (Phase 5) and end-to-end testing (Phase 6) are
-> **not** implemented yet.
+> **Status — Phase 4.** Alerts and dashboard are implemented: the
+> Notify sub-workflow calls `POST /alerts`, the backend sends the
+> alert through Telegram (only when `TELEGRAM_BOT_TOKEN` and
+> `TELEGRAM_CHAT_ID` are set; otherwise the alert is recorded as
+> log-only with `delivered: false`), and `GET /dashboard` shows real
+> stats and recent messages from the database. See
+> [docs/DASHBOARD.md](docs/DASHBOARD.md) and [docs/N8N.md](docs/N8N.md).
+> WhatsApp integration (Phase 5) and end-to-end testing (Phase 6)
+> are **not** implemented yet.
 
 ## Architecture
 
