@@ -77,6 +77,7 @@ def explain(analysis: AnalysisResult, score: int, level: str,
         resp = httpx.post(
             "https://api.openai.com/v1/chat/completions",
             headers={"Authorization": f"Bearer {settings.llm_api_key}"},
+            trust_env=False,
             json={
                 "model": model,
                 "messages": [
