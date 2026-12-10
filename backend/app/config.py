@@ -17,6 +17,13 @@ class Settings(BaseSettings):
     # Docker Compose overrides this with PostgreSQL.
     database_url: str = "sqlite:///./guardian.db"
 
+    # Phase 1 — analysis limits (all configurable, all enforced).
+    max_file_size_mb: int = 10
+    analysis_timeout_seconds: int = 30
+    frame_interval_seconds: int = 5
+    max_video_frames: int = 10
+    temp_dir: str = "/tmp/guardian-uploads"
+
     # Optional, used in later phases only. Empty means "not configured".
     n8n_webhook_url: str = ""
     virustotal_api_key: str = ""
