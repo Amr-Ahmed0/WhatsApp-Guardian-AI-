@@ -5,8 +5,12 @@
 - Python 3.12+
 - (Optional, for the full stack) Docker + Docker Compose
 - Git
+- Tesseract OCR (for image / video-frame OCR). Docker installs it
+  automatically. Locally: `sudo apt install tesseract-ocr` (Ubuntu)
+  or `brew install tesseract` (macOS). Without it, OCR is reported
+  as unavailable — never faked.
 
-No API keys are needed for Phase 0.
+No API keys are needed for Phase 1.
 
 ## 1. Clone
 
