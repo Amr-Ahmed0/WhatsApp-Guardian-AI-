@@ -29,7 +29,7 @@ def root():
     return {
         "service": settings.app_name,
         "version": settings.app_version,
-        "phase": "1 — multimodal analysis (no ML verdict yet)",
+        "phase": "2 — AI threat detection (ML + risk)",
         "docs": "/docs",
         "health": "/health",
     }

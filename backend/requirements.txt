@@ -7,6 +7,12 @@ psycopg[binary]==3.2.4
 httpx==0.28.1
 python-multipart==0.0.20
 
+# Phase 2 — ML
+scikit-learn==1.6.0
+pandas==2.2.3
+numpy==2.2.1
+joblib==1.4.2
+
 # Phase 1 — multimodal analysis
 PyMuPDF==1.25.5
 opencv-python-headless==4.10.0.84
