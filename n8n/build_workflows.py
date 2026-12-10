@@ -347,6 +347,11 @@ main_wf = {
 }
 
 # ---------------------------------------------------------------- sub-workflow
+# Phase 4: the sub-workflow no longer just logs. It sends the alert to
+# the backend (POST /alerts), which owns Telegram delivery and records
+# whether it really went out. If the backend is down or Telegram is
+# not configured, the alert is still recorded as log-only — the main
+# workflow never fails because of a notification.
 sub_nodes = [
     node("Execute Workflow Trigger", "n8n-nodes-base.executeWorkflowTrigger", 1, [0, 0], {}),
     node("Build Alert", "n8n-nodes-base.code", 2, [220, 0], {
@@ -360,22 +365,43 @@ sub_nodes = [
             "  verdict: i.verdict || 'unknown',\n"
             "  action: i.action || '',\n"
             "  explanation: i.explanation || '',\n"
-            "  channel: 'log',\n"
-            "  delivered: false,\n"
-            "  note: 'Telegram delivery is Phase 4 — this alert is logged only, not sent anywhere.',\n"
-            "  created_at: new Date().toISOString(),\n"
             "} }];"
         ),
     }),
-    node("Log Alert", "n8n-nodes-base.set", 3.4, [440, 0], {
-        "assignments": {"assignments": [
-            {"id": "a1", "name": "severity", "type": "string", "value": "={{ $json.severity }}"},
-            {"id": "a2", "name": "message_id", "type": "string", "value": "={{ $json.message_id }}"},
-            {"id": "a3", "name": "action", "type": "string", "value": "={{ $json.action }}"},
-            {"id": "a4", "name": "channel", "type": "string", "value": "log"},
-            {"id": "a5", "name": "delivered", "type": "boolean", "value": False},
-        ]},
-        "options": {},
+    node("Send Alert", "n8n-nodes-base.httpRequest", 4.2, [440, 0], {
+        "method": "POST", "url": "= {{$env.BACKEND_URL}}/alerts",
+        "sendBody": True, "specifyBody": "json",
+        "jsonBody": "= {{ JSON.stringify({ message_id: $json.message_id, severity: $json.severity, risk_score: $json.risk_score, risk_level: $json.risk_level, verdict: $json.verdict, action: $json.action, explanation: $json.explanation }) }}",
+        "options": {"timeout": 10000, "response": {"response": {"responseFormat": "json"}}},
+        "onError": "continueRegularOutput",
+        "retryOnFail": True, "maxTries": 2, "waitBetweenTries": 1000,
+    }, notes="Calls the backend, which owns Telegram delivery. Requires $env.BACKEND_URL (see docs/N8N.md)."),
+    node("Record Result", "n8n-nodes-base.code", 2, [660, 0], {
+        "jsCode": (
+            "const alert = $('Build Alert').first().json;\n"
+            "const out = $input.first().json;\n"
+            "let delivered = false, channel = 'log', error = null;\n"
+            "if (out && out.body && typeof out.body === 'object') {\n"
+            "  delivered = out.body.delivered === true;\n"
+            "  channel = out.body.channel || 'log';\n"
+            "  error = out.body.error || null;\n"
+            "} else if (out && out.error) {\n"
+            "  error = String(out.error);\n"
+            "} else {\n"
+            "  error = 'backend /alerts call failed';\n"
+            "}\n"
+            "return [{ json: {\n"
+            "  severity: alert.severity,\n"
+            "  message_id: alert.message_id,\n"
+            "  risk_score: alert.risk_score,\n"
+            "  risk_level: alert.risk_level,\n"
+            "  verdict: alert.verdict,\n"
+            "  action: alert.action,\n"
+            "  explanation: alert.explanation,\n"
+            "  channel, delivered, error,\n"
+            "  created_at: new Date().toISOString(),\n"
+            "} }];"
+        ),
     }),
 ]
 
@@ -384,7 +410,8 @@ sub_wf = {
     "nodes": sub_nodes,
     "connections": {
         "Execute Workflow Trigger": {"main": [conn("Build Alert")]},
-        "Build Alert": {"main": [conn("Log Alert")]},
+        "Build Alert": {"main": [conn("Send Alert")]},
+        "Send Alert": {"main": [conn("Record Result")]},
     },
     "active": False,
     "settings": {"executionOrder": "v1", "timezone": "Africa/Cairo"},

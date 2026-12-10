@@ -2,7 +2,7 @@
   "name": "WhatsApp Guardian — Notify",
   "nodes": [
     {
-      "id": "be05910e-9a91-4777-9715-b952865e17a0",
+      "id": "3a76c417-dd2c-45d9-875f-b44ff5726617",
       "name": "Execute Workflow Trigger",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1,
@@ -13,7 +13,7 @@
       "parameters": {}
     },
     {
-      "id": "9b82ff3f-600b-4801-a685-712b7005e521",
+      "id": "10681373-aa74-4dc4-981a-b14aaf1d73a2",
       "name": "Build Alert",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -22,54 +22,50 @@
         0
       ],
       "parameters": {
-        "jsCode": "const i = $input.first().json;\nreturn [{ json: {\n  severity: i.severity || 'info',\n  message_id: i.message_id || '',\n  risk_score: i.risk_score ?? null,\n  risk_level: i.risk_level || 'unknown',\n  verdict: i.verdict || 'unknown',\n  action: i.action || '',\n  explanation: i.explanation || '',\n  channel: 'log',\n  delivered: false,\n  note: 'Telegram delivery is Phase 4 — this alert is logged only, not sent anywhere.',\n  created_at: new Date().toISOString(),\n} }];"
+        "jsCode": "const i = $input.first().json;\nreturn [{ json: {\n  severity: i.severity || 'info',\n  message_id: i.message_id || '',\n  risk_score: i.risk_score ?? null,\n  risk_level: i.risk_level || 'unknown',\n  verdict: i.verdict || 'unknown',\n  action: i.action || '',\n  explanation: i.explanation || '',\n} }];"
       }
     },
     {
-      "id": "50e6ec77-e086-43c5-8e2f-85f45bf06f59",
-      "name": "Log Alert",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
+      "id": "76e28268-c51a-48cf-b229-4cdbad238acd",
+      "name": "Send Alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
       "position": [
         440,
         0
       ],
       "parameters": {
-        "assignments": {
-          "assignments": [
-            {
-              "id": "a1",
-              "name": "severity",
-              "type": "string",
-              "value": "={{ $json.severity }}"
-            },
-            {
-              "id": "a2",
-              "name": "message_id",
-              "type": "string",
-              "value": "={{ $json.message_id }}"
-            },
-            {
-              "id": "a3",
-              "name": "action",
-              "type": "string",
-              "value": "={{ $json.action }}"
-            },
-            {
-              "id": "a4",
-              "name": "channel",
-              "type": "string",
-              "value": "log"
-            },
-            {
-              "id": "a5",
-              "name": "delivered",
-              "type": "boolean",
-              "value": false
+        "method": "POST",
+        "url": "= {{$env.BACKEND_URL}}/alerts",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "= {{ JSON.stringify({ message_id: $json.message_id, severity: $json.severity, risk_score: $json.risk_score, risk_level: $json.risk_level, verdict: $json.verdict, action: $json.action, explanation: $json.explanation }) }}",
+        "options": {
+          "timeout": 10000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
             }
-          ]
+          }
         },
-        "options": {}
+        "onError": "continueRegularOutput",
+        "retryOnFail": true,
+        "maxTries": 2,
+        "waitBetweenTries": 1000
+      },
+      "notes": "Calls the backend, which owns Telegram delivery. Requires $env.BACKEND_URL (see docs/N8N.md)."
+    },
+    {
+      "id": "91e3e1a0-9ae5-4e95-b10c-4724b5ab2564",
+      "name": "Record Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const alert = $('Build Alert').first().json;\nconst out = $input.first().json;\nlet delivered = false, channel = 'log', error = null;\nif (out && out.body && typeof out.body === 'object') {\n  delivered = out.body.delivered === true;\n  channel = out.body.channel || 'log';\n  error = out.body.error || null;\n} else if (out && out.error) {\n  error = String(out.error);\n} else {\n  error = 'backend /alerts call failed';\n}\nreturn [{ json: {\n  severity: alert.severity,\n  message_id: alert.message_id,\n  risk_score: alert.risk_score,\n  risk_level: alert.risk_level,\n  verdict: alert.verdict,\n  action: alert.action,\n  explanation: alert.explanation,\n  channel, delivered, error,\n  created_at: new Date().toISOString(),\n} }];"
       }
     }
   ],
@@ -89,7 +85,18 @@
       "main": [
         [
           {
-            "node": "Log Alert",
+            "node": "Send Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Alert": {
+      "main": [
+        [
+          {
+            "node": "Record Result",
             "type": "main",
             "index": 0
           }

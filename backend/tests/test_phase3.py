@@ -129,8 +129,9 @@ def test_workflow_json_is_valid_and_connected():
 
 
 def test_sub_workflow_is_log_only():
+    # Superseded by Phase 4: the sub-workflow now calls POST /alerts
+    # and the backend owns Telegram delivery. See test_phase4.py for
+    # the current assertions. This test only keeps the trigger check.
     trigger = SUB_WF["nodes"][0]
     assert trigger["type"] == "n8n-nodes-base.executeWorkflowTrigger"
-    code = next(n for n in SUB_WF["nodes"] if n["name"] == "Build Alert")
-    assert "channel: 'log'" in code["parameters"]["jsCode"]
-    assert "delivered: false" in code["parameters"]["jsCode"]
+    assert any(n["name"] == "Send Alert" for n in SUB_WF["nodes"])

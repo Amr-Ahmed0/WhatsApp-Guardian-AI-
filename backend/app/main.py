@@ -11,6 +11,7 @@ from sqlalchemy import text
 
 from .analysis_api import router as analysis_router
 from .config import settings
+from .dashboard_api import router as dashboard_router
 from .database import engine, init_db
 from .ingest_api import router as ingest_router
 
@@ -24,6 +25,7 @@ async def lifespan(_app: FastAPI):
 app = FastAPI(title=settings.app_name, version=settings.app_version, lifespan=lifespan)
 app.include_router(analysis_router)
 app.include_router(ingest_router)
+app.include_router(dashboard_router)
 
 
 @app.get("/")
@@ -31,7 +33,7 @@ def root():
     return {
         "service": settings.app_name,
         "version": settings.app_version,
-        "phase": "3 — n8n automation workflow",
+        "phase": "4 — alerts and dashboard",
         "docs": "/docs",
         "health": "/health",
     }
