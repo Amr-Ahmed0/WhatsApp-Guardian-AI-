@@ -123,7 +123,9 @@ nodes = [
     }),
     node("Identify Type", "n8n-nodes-base.code", 2, [1100, 0], {
         "jsCode": (
-            "const item = $input.first().json;\n"
+            "// The Dedup Check returns a full HTTP response, so the\n"
+            "// original message fields are restored from Validate Payload.\n"
+            "const item = $('Validate Payload').first().json;\n"
             "const att = item.attachment;\n"
             "let type = item.content_type || 'text';\n"
             "if (att && att.mime_type) {\n"
@@ -189,11 +191,12 @@ nodes = [
         "options": {},
     }),
     node("Route by Verdict", "n8n-nodes-base.switch", 3.2, [1980, 0], {
+        "mode": "rules",
         "rules": {"values": [
-            {"value": "safe"},
-            {"value": "suspicious"},
-            {"value": "malicious"},
-            {"value": "unknown"},
+            {"outputKey": "safe", "renameOutput": True, "conditions": {"options": {"caseSensitive": True, "leftValue": "", "typeValidation": "loose"}, "conditions": [{"id": "safe", "leftValue": "={{ $json.body.verdict }}", "rightValue": "safe", "operator": {"type": "string", "operation": "equals"}}], "combinator": "and"}},
+            {"outputKey": "suspicious", "renameOutput": True, "conditions": {"options": {"caseSensitive": True, "leftValue": "", "typeValidation": "loose"}, "conditions": [{"id": "suspicious", "leftValue": "={{ $json.body.verdict }}", "rightValue": "suspicious", "operator": {"type": "string", "operation": "equals"}}], "combinator": "and"}},
+            {"outputKey": "malicious", "renameOutput": True, "conditions": {"options": {"caseSensitive": True, "leftValue": "", "typeValidation": "loose"}, "conditions": [{"id": "malicious", "leftValue": "={{ $json.body.verdict }}", "rightValue": "malicious", "operator": {"type": "string", "operation": "equals"}}], "combinator": "and"}},
+            {"outputKey": "unknown", "renameOutput": True, "conditions": {"options": {"caseSensitive": True, "leftValue": "", "typeValidation": "loose"}, "conditions": [{"id": "unknown", "leftValue": "={{ $json.body.verdict }}", "rightValue": "unknown", "operator": {"type": "string", "operation": "equals"}}], "combinator": "and"}}
         ]},
         "options": {"fallbackOutput": "extra"},
     }),
@@ -201,25 +204,25 @@ nodes = [
     node("Store Safe", "n8n-nodes-base.httpRequest", 4.2, [2200, -220], {
         "method": "POST", "url": "= {{$env.BACKEND_URL}}/ingest",
         "sendBody": True, "specifyBody": "json",
-        "jsonBody": "= {{ JSON.stringify({ message_id: $json.body.message_id, sender: $json.body.sender, content_type: $json.body.content_type, text: $json.body.extracted_text, source: $json.body.source, risk_score: $json.body.risk_score, risk_level: $json.body.risk_level, verdict: $json.body.verdict, quarantined: false, status: $json.body.status, explanation: $json.body.explanation }) }}",
+        "jsonBody": "= {{ JSON.stringify({ message_id: $json.body.metadata.message_id, sender: $json.body.metadata.sender, content_type: $json.body.content_type, text: $json.body.extracted_text, source: $json.body.metadata.source, risk_score: $json.body.risk_score, risk_level: $json.body.risk_level, verdict: $json.body.verdict, quarantined: false, status: $json.body.status, explanation: $json.body.explanation }) }}",
         "options": {"timeout": 10000}, "onError": "continueRegularOutput",
     }),
     node("Store Suspicious", "n8n-nodes-base.httpRequest", 4.2, [2200, 0], {
         "method": "POST", "url": "= {{$env.BACKEND_URL}}/ingest",
         "sendBody": True, "specifyBody": "json",
-        "jsonBody": "= {{ JSON.stringify({ message_id: $json.body.message_id, sender: $json.body.sender, content_type: $json.body.content_type, text: $json.body.extracted_text, source: $json.body.source, risk_score: $json.body.risk_score, risk_level: $json.body.risk_level, verdict: $json.body.verdict, quarantined: false, status: $json.body.status, explanation: $json.body.explanation }) }}",
+        "jsonBody": "= {{ JSON.stringify({ message_id: $json.body.metadata.message_id, sender: $json.body.metadata.sender, content_type: $json.body.content_type, text: $json.body.extracted_text, source: $json.body.metadata.source, risk_score: $json.body.risk_score, risk_level: $json.body.risk_level, verdict: $json.body.verdict, quarantined: false, status: $json.body.status, explanation: $json.body.explanation }) }}",
         "options": {"timeout": 10000}, "onError": "continueRegularOutput",
     }),
     node("Store Malicious", "n8n-nodes-base.httpRequest", 4.2, [2200, 220], {
         "method": "POST", "url": "= {{$env.BACKEND_URL}}/ingest",
         "sendBody": True, "specifyBody": "json",
-        "jsonBody": "= {{ JSON.stringify({ message_id: $json.body.message_id, sender: $json.body.sender, content_type: $json.body.content_type, text: $json.body.extracted_text, source: $json.body.source, risk_score: $json.body.risk_score, risk_level: $json.body.risk_level, verdict: $json.body.verdict, quarantined: true, status: $json.body.status, explanation: $json.body.explanation }) }}",
+        "jsonBody": "= {{ JSON.stringify({ message_id: $json.body.metadata.message_id, sender: $json.body.metadata.sender, content_type: $json.body.content_type, text: $json.body.extracted_text, source: $json.body.metadata.source, risk_score: $json.body.risk_score, risk_level: $json.body.risk_level, verdict: $json.body.verdict, quarantined: true, status: $json.body.status, explanation: $json.body.explanation }) }}",
         "options": {"timeout": 10000}, "onError": "continueRegularOutput",
     }),
     node("Store Unknown", "n8n-nodes-base.httpRequest", 4.2, [2200, 440], {
         "method": "POST", "url": "= {{$env.BACKEND_URL}}/ingest",
         "sendBody": True, "specifyBody": "json",
-        "jsonBody": "= {{ JSON.stringify({ message_id: $json.body.message_id, sender: $json.body.sender, content_type: $json.body.content_type, text: $json.body.extracted_text, source: $json.body.source, risk_score: $json.body.risk_score, risk_level: $json.body.risk_level, verdict: \"unknown\", quarantined: false, status: $json.body.status, explanation: $json.body.explanation }) }}",
+        "jsonBody": "= {{ JSON.stringify({ message_id: $json.body.metadata.message_id, sender: $json.body.metadata.sender, content_type: $json.body.content_type, text: $json.body.extracted_text, source: $json.body.metadata.source, risk_score: $json.body.risk_score, risk_level: $json.body.risk_level, verdict: \"unknown\", quarantined: false, status: $json.body.status, explanation: $json.body.explanation }) }}",
         "options": {"timeout": 10000}, "onError": "continueRegularOutput",
     }),
     # Failed-analysis ingest: literal null score, fields come from the
@@ -231,61 +234,73 @@ nodes = [
         "options": {"timeout": 10000}, "onError": "continueRegularOutput",
     }),
     # -- branch notifications / responses ----------------------------------
-    node("Warn User", "n8n-nodes-base.executeWorkflow", 1.1, [2420, 0], {
+    node("Prepare Warning", "n8n-nodes-base.set", 3.4, [2420, 0], {
+        "assignments": {"assignments": [
+            {"id": "a1", "name": "severity", "type": "string", "value": "warning"},
+            {"id": "a2", "name": "message_id", "type": "string", "value": "={{ $('Route by Verdict').first().json.body.metadata.message_id }}"},
+            {"id": "a3", "name": "risk_score", "type": "number", "value": "={{ $('Route by Verdict').first().json.body.risk_score }}"},
+            {"id": "a4", "name": "risk_level", "type": "string", "value": "={{ $('Route by Verdict').first().json.body.risk_level }}"},
+            {"id": "a5", "name": "verdict", "type": "string", "value": "suspicious"},
+            {"id": "a6", "name": "action", "type": "string", "value": "user_review_required"},
+            {"id": "a7", "name": "explanation", "type": "string", "value": "={{ $('Route by Verdict').first().json.body.explanation }}"},
+        ]},
+        "options": {},
+    }),
+    # Execute Workflow v1.1 wants workflowId as a resource-locator object,
+    # and the Notify trigger accepts all data, so the prepared alert item
+    # is passed through as-is (no workflowInputs).
+    node("Warn User", "n8n-nodes-base.executeWorkflow", 1.1, [2640, 0], {
         "source": "database",
-        "workflowId": "",
-        "workflowInputs": {"mappingMode": "defineBelow", "value": {
-            "severity": "warning",
-            "message_id": "={{ $('Route by Verdict').first().json.body.message_id }}",
-            "risk_score": "={{ $('Route by Verdict').first().json.body.risk_score }}",
-            "risk_level": "={{ $('Route by Verdict').first().json.body.risk_level }}",
-            "verdict": "suspicious",
-            "action": "user_review_required",
-            "explanation": "={{ $('Route by Verdict').first().json.body.explanation }}",
-        }, "matchingColumns": [], "schema": []},
+        "workflowId": {"__rl": True, "value": "", "mode": "id", "cachedResultName": ""},
     }, notes="After importing, point this node at the 'WhatsApp Guardian — Notify' sub-workflow (its id is assigned by n8n on import)."),
-    node("Alert Critical", "n8n-nodes-base.executeWorkflow", 1.1, [2420, 220], {
+    node("Prepare Alert", "n8n-nodes-base.set", 3.4, [2420, 220], {
+        "assignments": {"assignments": [
+            {"id": "a1", "name": "severity", "type": "string", "value": "critical"},
+            {"id": "a2", "name": "message_id", "type": "string", "value": "={{ $('Route by Verdict').first().json.body.metadata.message_id }}"},
+            {"id": "a3", "name": "risk_score", "type": "number", "value": "={{ $('Route by Verdict').first().json.body.risk_score }}"},
+            {"id": "a4", "name": "risk_level", "type": "string", "value": "={{ $('Route by Verdict').first().json.body.risk_level }}"},
+            {"id": "a5", "name": "verdict", "type": "string", "value": "malicious"},
+            {"id": "a6", "name": "action", "type": "string", "value": "quarantined"},
+            {"id": "a7", "name": "explanation", "type": "string", "value": "={{ $('Route by Verdict').first().json.body.explanation }}"},
+        ]},
+        "options": {},
+    }),
+    node("Alert Critical", "n8n-nodes-base.executeWorkflow", 1.1, [2640, 220], {
         "source": "database",
-        "workflowId": "",
-        "workflowInputs": {"mappingMode": "defineBelow", "value": {
-            "severity": "critical",
-            "message_id": "={{ $('Route by Verdict').first().json.body.message_id }}",
-            "risk_score": "={{ $('Route by Verdict').first().json.body.risk_score }}",
-            "risk_level": "={{ $('Route by Verdict').first().json.body.risk_level }}",
-            "verdict": "malicious",
-            "action": "quarantined",
-            "explanation": "={{ $('Route by Verdict').first().json.body.explanation }}",
-        }, "matchingColumns": [], "schema": []},
+        "workflowId": {"__rl": True, "value": "", "mode": "id", "cachedResultName": ""},
     }, notes="After importing, point this node at the 'WhatsApp Guardian — Notify' sub-workflow (its id is assigned by n8n on import)."),
-    node("Manual Review", "n8n-nodes-base.executeWorkflow", 1.1, [2420, 440], {
+    node("Prepare Review", "n8n-nodes-base.set", 3.4, [2420, 440], {
+        "assignments": {"assignments": [
+            {"id": "a1", "name": "severity", "type": "string", "value": "high"},
+            {"id": "a2", "name": "message_id", "type": "string", "value": "={{ $('Analysis Failed').first().json.message_id }}"},
+            {"id": "a3", "name": "risk_score", "type": "number", "value": 0},
+            {"id": "a4", "name": "risk_level", "type": "string", "value": "unknown"},
+            {"id": "a5", "name": "verdict", "type": "string", "value": "unknown"},
+            {"id": "a6", "name": "action", "type": "string", "value": "manual_review"},
+            {"id": "a7", "name": "explanation", "type": "string", "value": "={{ $('Analysis Failed').first().json.reason }}"},
+        ]},
+        "options": {},
+    }),
+    node("Manual Review", "n8n-nodes-base.executeWorkflow", 1.1, [2640, 440], {
         "source": "database",
-        "workflowId": "",
-        "workflowInputs": {"mappingMode": "defineBelow", "value": {
-            "severity": "high",
-            "message_id": "={{ $('Analysis Failed').first().json.message_id }}",
-            "risk_score": None,
-            "risk_level": "unknown",
-            "verdict": "unknown",
-            "action": "manual_review",
-            "explanation": "={{ $('Analysis Failed').first().json.reason }}",
-        }, "matchingColumns": [], "schema": []},
+        "workflowId": {"__rl": True, "value": "", "mode": "id", "cachedResultName": ""},
     }, notes="After importing, point this node at the 'WhatsApp Guardian — Notify' sub-workflow (its id is assigned by n8n on import)."),
-    node("Respond Safe", "n8n-nodes-base.respondToWebhook", 1.4, [2640, -220], {
+    node("Respond Safe", "n8n-nodes-base.respondToWebhook", 1.4, [2860, -220], {
         "respondWith": "json",
         "responseBody": "= {{ JSON.stringify({ status: 'ok', verdict: 'safe', action: 'allowed' }) }}",
         "responseCode": 200, "options": {},
     }),
-    node("Respond Suspicious", "n8n-nodes-base.respondToWebhook", 1.4, [2640, 0], {
+    node("Respond Suspicious", "n8n-nodes-base.respondToWebhook", 1.4, [2860, 0], {
         "respondWith": "json",
         "responseBody": "= {{ JSON.stringify({ status: 'warning', verdict: 'suspicious', action: 'user_review_required' }) }}",
         "responseCode": 202, "options": {},
     }),
-    node("Respond Malicious", "n8n-nodes-base.respondToWebhook", 1.4, [2640, 220], {
+    node("Respond Malicious", "n8n-nodes-base.respondToWebhook", 1.4, [2860, 220], {
         "respondWith": "json",
         "responseBody": "= {{ JSON.stringify({ status: 'quarantined', verdict: 'malicious', action: 'blocked' }) }}",
         "responseCode": 200, "options": {},
     }),
-    node("Respond Unknown", "n8n-nodes-base.respondToWebhook", 1.4, [2640, 440], {
+    node("Respond Unknown", "n8n-nodes-base.respondToWebhook", 1.4, [2860, 440], {
         "respondWith": "json",
         "responseBody": "= {{ JSON.stringify({ status: 'manual_review', verdict: 'unknown', action: 'manual_review' }) }}",
         "responseCode": 202, "options": {},
@@ -305,16 +320,19 @@ connections = {
     "Analyse Message": {"main": [conn("Analysis OK")]},
     "Analysis OK": {"main": [conn("Route by Verdict"), conn("Analysis Failed")]},
     "Analysis Failed": {"main": [conn("Store Failed")]},
-    "Store Failed": {"main": [conn("Manual Review")]},
+    "Store Failed": {"main": [conn("Prepare Review")]},
     "Route by Verdict": {"main": [
         conn("Store Safe"), conn("Store Suspicious"), conn("Store Malicious"),
         conn("Store Unknown"), conn("Store Unknown")]},
     "Store Safe": {"main": [conn("Respond Safe")]},
-    "Store Suspicious": {"main": [conn("Warn User")]},
+    "Store Suspicious": {"main": [conn("Prepare Warning")]},
+    "Prepare Warning": {"main": [conn("Warn User")]},
     "Warn User": {"main": [conn("Respond Suspicious")]},
-    "Store Malicious": {"main": [conn("Alert Critical")]},
+    "Store Malicious": {"main": [conn("Prepare Alert")]},
+    "Prepare Alert": {"main": [conn("Alert Critical")]},
     "Alert Critical": {"main": [conn("Respond Malicious")]},
     "Store Unknown": {"main": [conn("Respond Unknown")]},
+    "Prepare Review": {"main": [conn("Manual Review")]},
     "Manual Review": {"main": [conn("Respond Unknown")]},
 }
 
