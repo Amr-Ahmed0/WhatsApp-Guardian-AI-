@@ -85,10 +85,39 @@ def test_workflow_json_is_valid_and_connected():
     switch = next(n for n in MAIN_WF["nodes"] if n["type"].endswith("switch"))
     assert len(switch["parameters"]["rules"]["values"]) == 4
     assert len(MAIN_WF["connections"]["Route by Verdict"]["main"]) == 5  # 4 + fallback
+    # The switch must compare the verdict with a full IF-shaped rule
+    # per output (bare {"value": ...} rules silently match everything).
+    assert switch["parameters"].get("mode") == "rules"
+    for rule, verdict in zip(switch["parameters"]["rules"]["values"],
+                             ("safe", "suspicious", "malicious", "unknown")):
+        cond = rule["conditions"]["conditions"][0]
+        assert "verdict" in cond["leftValue"], verdict
+        assert cond["rightValue"] == verdict, verdict
+        assert cond["operator"] == {"type": "string", "operation": "equals"}
+    # Dedup returns a full HTTP response, so Identify Type must restore
+    # the original fields from Validate Payload, not from its input.
+    identify = next(n for n in MAIN_WF["nodes"] if n["name"] == "Identify Type")
+    assert "$('Validate Payload')" in identify["parameters"]["jsCode"]
+    # /analyse puts message_id/sender/source under metadata, not top-level.
+    for name in ("Store Safe", "Store Suspicious", "Store Malicious", "Store Unknown"):
+        body = next(n for n in MAIN_WF["nodes"] if n["name"] == name)["parameters"]["jsonBody"]
+        assert "body.metadata.message_id" in body, name
+        assert "body.metadata.sender" in body, name
     # Every backend call uses the BACKEND_URL env var, never a hardcoded host.
     for n in MAIN_WF["nodes"]:
         if n["type"].endswith("httpRequest"):
             assert "$env.BACKEND_URL" in n["parameters"]["url"], n["name"]
+    # Execute Workflow v1.1 wants workflowId as a resource-locator
+    # object, and the Notify trigger accepts all data, so the prepared
+    # alert item passes through (no workflowInputs).
+    for name in ("Warn User", "Alert Critical", "Manual Review"):
+        node = next(n for n in MAIN_WF["nodes"] if n["name"] == name)
+        wid = node["parameters"]["workflowId"]
+        assert isinstance(wid, dict) and wid.get("__rl") is True, name
+        assert wid.get("mode") == "id", name
+        assert "workflowInputs" not in node["parameters"], name
+    for name in ("Prepare Warning", "Prepare Alert", "Prepare Review"):
+        assert name in [n["name"] for n in MAIN_WF["nodes"]], name
     # No fake external notification: no Telegram/WhatsApp node anywhere.
     all_types = " ".join(types + [n["type"] for n in SUB_WF["nodes"]])
     assert "telegram" not in all_types.lower()
