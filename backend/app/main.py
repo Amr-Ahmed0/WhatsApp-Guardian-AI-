@@ -1,8 +1,7 @@
-"""WhatsApp Guardian AI — FastAPI backend, Phase 0.
+"""WhatsApp Guardian AI — FastAPI backend, Phase 1.
 
-Phase 0 exposes only the foundation: a root info endpoint and a
-health-check endpoint. No analysis, classification, or verdict exists
-yet — those arrive in Phases 1-2.
+Phase 1 adds the multimodal analysis engine (POST /analyse).
+No ML classification, risk score, or LLM explanation yet — Phase 2.
 """
 
 from contextlib import asynccontextmanager
@@ -10,6 +9,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from sqlalchemy import text
 
+from .analysis_api import router as analysis_router
 from .config import settings
 from .database import engine, init_db
 
@@ -21,6 +21,7 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(title=settings.app_name, version=settings.app_version, lifespan=lifespan)
+app.include_router(analysis_router)
 
 
 @app.get("/")
@@ -28,7 +29,7 @@ def root():
     return {
         "service": settings.app_name,
         "version": settings.app_version,
-        "phase": "0 — foundation only",
+        "phase": "1 — multimodal analysis (no ML verdict yet)",
         "docs": "/docs",
         "health": "/health",
     }
